@@ -120,6 +120,11 @@ describe('ToolShell', () => {
     fireEvent.click(screen.getByLabelText('Keyboard shortcuts'));
 
     expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+    // Wait until the overlay's mount effects have run (focus moves to the
+    // close button) so the Escape keydown listener is guaranteed attached.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText('Close shortcuts'))
+    );
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument();
   });
