@@ -23,3 +23,20 @@ if (!Blob.prototype.text) {
     configurable: true,
   });
 }
+
+// jsdom (v31+) provides a broken/no-op URL.createObjectURL that reads an
+// internal Blob `_buffer` and throws. Always replace it with a lightweight
+// mock so image-export tests can resolve img.src without touching jsdom internals.
+let objectUrlCounter = 0;
+Object.defineProperty(URL, 'createObjectURL', {
+  value: function createObjectURL(): string {
+    return `blob:mock-object-url-${objectUrlCounter++}`;
+  },
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: function revokeObjectURL(): void {},
+  writable: true,
+  configurable: true,
+});
